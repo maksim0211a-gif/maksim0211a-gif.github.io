@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ЛР5 — Поведение пользователя, адаптив, тема, аналитика</title>
+
+  <style>
+    /* ========== БАЗА ========== */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: #f5f7fa;
+      color: #1a1a1a;
+      transition: background .3s, color .3s;
+      padding-bottom: 80px; /* место под счётчик */
+    }
+
+    /* ========== ЗАДАНИЕ 3: ТЁМНАЯ ТЕМА ========== */
+    body.night {
+      background: #121212;
+      color: #e8e8e8;
+    }
+    body.night .site-header { background: #1e1e1e; border-color: #333; }
+    body.night .card { background: #1e1e1e; border-color: #333; }
+    body.night .site-footer { background: #1e1e1e; border-color: #333; }
+    body.night .btn { background: #3b82f6; }
+    body.night table { background: #1e1e1e; }
+    body.night th, body.night td { border-color: #333; }
+    body.night input, body.night textarea {
+      background: #2a2a2a; color: #e8e8e8; border-color: #444;
+    }
+
+    /* ========== ШАПКА ========== */
+    .site-header {
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      transition: background .3s, border-color .3s;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      text-decoration: none;
+      color: inherit;
+    }
+    .logo span { color: #3b82f6; }
+
+    /* ========== ЗАДАНИЕ 2: НАВИГАЦИЯ + БУРГЕР ========== */
+    .main-nav ul {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .main-nav a {
+      text-decoration: none;
+      color: inherit;
+      font-weight: 500;
+    }
+    .main-nav a:hover { color: #3b82f6; }
+
+    .burger {
+      display: none;
+      background: none;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 22px;
+      padding: 6px 12px;
+      cursor: pointer;
+      color: inherit;
+    }
+
+    /* ========== КОНТЕНТ ========== */
+    main { padding: 24px 0; }
+    section { margin-bottom: 32px; }
+    h1 { font-size: 28px; margin: 0 0 16px; }
+    h2 { font-size: 22px; margin: 0 0 12px; }
+    h3 { font-size: 18px; margin: 0 0 8px; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 20px;
+      transition: background .3s, border-color .3s;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .btn {
+      display: inline-block;
+      background: #3b82f6;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .2s;
+    }
+    .btn:hover { background: #2563eb; }
+    .btn:active { transform: scale(.98); }
+
+    /* ========== ЗАДАНИЕ 1: IDLE-БАННЕР ========== */
+    #idle-banner {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .55);
+      display: none;           /* показывается через JS */
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    #idle-banner.visible { display: flex; }
+    .idle-box {
+      background: #fff;
+      color: #1a1a1a;
+      padding: 28px 36px;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    }
+    body.night .idle-box { background: #1e1e1e; color: #e8e8e8; }
+    .idle-box h3 { font-size: 22px; margin-bottom: 16px; }
+
+    /* ========== СЧЁТЧИК КЛИКОВ (угол) ========== */
+    #click-counter {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      background: #1a1a1a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 900;
+      box-shadow: 0 4px 16px rgba(0,0,0,.2);
+    }
+    body.night #click-counter { background: #3b82f6; }
+
+    /* ========== ЗАДАНИЕ 4: «МНЕ НРАВИТСЯ» ========== */
+    #like-btn { font-size: 18px; padding: 12px 24px; }
+    #like-message {
+      display: none;
+      margin-top: 12px;
+      color: #16a34a;
+      font-weight: 600;
+    }
+    #like-message.visible { display: block; }
+
+    /* ========== ЗАДАНИЕ 5: ТАБЛИЦА СОБЫТИЙ ========== */
+    .log-table-wrapper {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #e0e0e0;
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    th {
+      background: #f0f4f8;
+      position: sticky;
+      top: 0;
+      font-weight: 600;
+    }
+    body.night th { background: #2a2a2a; }
+    tbody tr:last-child td { border-bottom: none; }
+    .event-idle { color: #f59e0b; }
+    .event-click { color: #3b82f6; }
+    .event-like { color: #16a34a; }
+    .event-theme { color: #a855f7; }
+
+    /* ========== ФУТЕР ========== */
+    .site-footer {
+      background: #fff;
+      border-top: 1px solid #e0e0e0;
+      padding: 20px 0;
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+      transition: background .3s, border-color .3s, color .3s;
+    }
+    body.night .site-footer { color: #aaa; }
+
+    /* ========== ЗАДАНИЕ 2: АДАПТИВ ========== */
+
+    /* Планшет 768–1023px */
+    @media (max-width: 1023px) {
+      .main-nav {
+        position: relative;
+      }
+      .main-nav ul {
+        display: none;
+        position: absolute;
+        right: 0;
+        top: 100%;
+        background: #fff;
+        flex-direction: column;
+        gap: 0;
+        min-width: 200px;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0,0,0,.12);
+        padding: 8px 0;
+        z-index: 200;
+      }
+      body.night .main-nav ul {
+        background: #1e1e1e;
+        border-color: #333;
+      }
+      .main-nav.open ul { display: flex; }
+      .main-nav ul li { padding: 10px 18px; }
+      .burger { display: block; }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    /* Мобильный <768px */
+    @media (max-width: 767px) {
+      body { font-size: 18px; }
+      h1 { font-size: 24px; }
+      h2 { font-size: 20px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .header-inner { flex-wrap: wrap; gap: 8px; }
+      .btn { width: 100%; text-align: center; }
+      .log-table-wrapper { font-size: 13px; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== ШАПКА + ЗАДАНИЕ 2 (бургер) ========== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="logo">Clean<span>Home</span></a>
+
+      <button class="burger" id="burger" aria-label="Открыть меню" aria-expanded="false">☰</button>
+
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <ul>
+          <li><a href="#task1">Задание 1</a></li>
+          <li><a href="#task2">Задание 2</a></li>
+          <li><a href="#task3">Задание 3</a></li>
+          <li><a href="#task4">Задание 4</a></li>
+          <li><a href="#task5">Задание 5</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <h1>ЛР5 — Поведение пользователя и адаптив</h1>
+
+    <!-- ========== ЗАДАНИЕ 1 ========== -->
+    <section id="task1" class="card">
+      <h2>Задание 1. Поведение пользователя (idle 15 сек)</h2>
+      <p>Не двигайте мышью и не кликайте 15 секунд — появится баннер «Вы здесь?».
+         Движение мыши или клик — баннер исчезнет.</p>
+      <p>Счётчик кликов — в правом нижнем углу.</p>
+    </section>
+
+    <!-- ========== ЗАДАНИЕ 2 ========== -->
+    <section id="task2" class="card">
+      <h2>Задание 2. Адаптивная вёрстка</h2>
+      <p>Измените ширину окна:</p>
+      <ul>
+        <li>≥1024px — меню горизонтальное;</li>
+        <li>768–1023px — меню превращается в «бургер»;</li>
+        <li>&lt;768px — карточки в столбик, шрифт увеличивается.</li>
+      </ul>
+      <div class="grid-3" style="margin-top:16px;">
+        <div class="card"><h3>Блок 1</h3><p>Контент карточки 1.</p></div>
+        <div class="card"><h3>Блок 2</h3><p>Контент карточки 2.</p></div>
+        <div class="card"><h3>Блок 3</h3><p>Контент карточки 3.</p></div>
+      </div>
+    </section>
+
+    <!-- ========== ЗАДАНИЕ 3 ========== -->
+    <section id="task3" class="card">
+      <h2>Задание 3. Тема день/ночь</h2>
+      <p>Тема определяется автоматически по текущему времени:
+         с 21:00 до 7:00 — тёмная, иначе светлая.</p>
+      <p>Текущее время: <strong id="current-time">—</strong></p>
+      <p>Текущая тема: <strong id="current-theme">—</strong></p>
+      <button class="btn" id="theme-toggle">Переключить тему вручную</button>
+    </section>
+
+    <!-- ========== ЗАДАНИЕ 4 ========== -->
+    <section id="task4" class="card">
+      <h2>Задание 4. «Мне нравится»</h2>
+      <p>Нажмите кнопку 3 раза подряд — появится надпись.
+         Через 5 секунд без нажатий она исчезнет.</p>
+      <button class="btn" id="like-btn">Мне нравится 👍</button>
+      <p id="like-message">Вы активный пользователь!</p>
+    </section>
+
+    <!-- ========== ЗАДАНИЕ 5 ========== -->
+    <section id="task5" class="card">
+      <h2>Задание 5. Мини-анализ взаимодействий</h2>
+      <p>Таблица обновляется в реальном времени. Показаны последние 50 событий.</p>
+      <div class="log-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Время</th>
+              <th>Событие</th>
+              <th>Доп. информация</th>
+            </tr>
+          </thead>
+          <tbody id="event-log-body">
+            <!-- строки добавляются через JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">ЛР5 · CleanHome · 2025</div>
+  </footer>
+
+  <!-- ========== ЗАДАНИЕ 1: IDLE-БАННЕР ========== -->
+  <div id="idle-banner" role="dialog" aria-modal="true" aria-labelledby="idle-title">
+    <div class="idle-box">
+      <h3 id="idle-title">Вы здесь?</h3>
+      <button class="btn" id="idle-yes">Да</button>
+    </div>
+  </div>
+
+  <!-- ========== СЧЁТЧИК КЛИКОВ ========== -->
+  <div id="click-counter">Кликов: 0</div>
+
+  <script>
+    /* =========================================================
+       ОБЩИЙ БУФЕР ЛОГОВ (Задание 5)
+       ========================================================= */
+    const logBody = document.getElementById('event-log-body');
+    const MAX_ROWS = 50;
+    let logBuffer = [];
+    let logScheduled = false;
+
+    function queueLog(eventType, info) {
+      logBuffer.push({ eventType, info });
+      if (!logScheduled) {
+        logScheduled = true;
+        requestAnimationFrame(flushLogs);
+      }
+    }
+
+    function flushLogs() {
+      const frag = document.createDocumentFragment();
+      const now = new Date().toLocaleTimeString('ru-RU');
+
+      logBuffer.forEach(({ eventType, info }) => {
+        const tr = document.createElement('tr');
+
+        const tdTime = document.createElement('td');
+        tdTime.textContent = now;
+
+        const tdType = document.createElement('td');
+        tdType.textContent = eventType;
+        tdType.className = 'event-' + eventType;
+
+        const tdInfo = document.createElement('td');
+        tdInfo.textContent = info;
+
+        tr.append(tdTime, tdType, tdInfo);
+        frag.appendChild(tr);
+      });
+
+      logBody.appendChild(frag);
+
+      // Ограничиваем количество строк
+      while (logBody.rows.length > MAX_ROWS) {
+        logBody.deleteRow(0);
+      }
+
+      logBuffer = [];
+      logScheduled = false;
+    }
+
+    /* =========================================================
+       ЗАДАНИЕ 1: IDLE-БАННЕР + СЧЁТЧИК КЛИКОВ
+       ========================================================= */
+    const idleBanner = document.getElementById('idle-banner');
+    const idleYes = document.getElementById('idle-yes');
+    const clickCounter = document.getElementById('click-counter');
+
+    const IDLE_DELAY = 15000; // 15 секунд
+    let idleTimer = null;
+    let clickCount = 0;
+
+    function showIdleBanner() {
+      idleBanner.classList.add('visible');
+      queueLog('idle', '15 сек без действий');
+    }
+
+    function hideIdleBanner() {
+      idleBanner.classList.remove('visible');
+    }
+
+    function resetIdleTimer() {
+      clearTimeout(idleTimer);
+      hideIdleBanner();
+      idleTimer = setTimeout(showIdleBanner, IDLE_DELAY);
+    }
+
+    function handleUserActivity() {
+      clickCount++;
+      clickCounter.textContent = 'Кликов: ' + clickCount;
+      resetIdleTimer();
+    }
+
+    // Движение мыши — сброс idle, но НЕ увеличиваем счётчик кликов
+    document.addEventListener('mousemove', resetIdleTimer);
+    // Клик — сброс idle + счётчик
+    document.addEventListener('click', handleUserActivity);
+    // Касания для мобильных
+    document.addEventListener('touchstart', handleUserActivity, { passive: true });
+
+    // Кнопка «Да» в баннере
+    idleYes.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hideIdleBanner();
+      resetIdleTimer();
+    });
+
+    // Запускаем таймер при загрузке
+    resetIdleTimer();
+
+    /* =========================================================
+       ЗАДАНИЕ 2: БУРГЕР-МЕНЮ
+       ========================================================= */
+    const burger = document.getElementById('burger');
+    const mainNav = document.getElementById('main-nav');
+
+    burger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = mainNav.classList.toggle('open');
+      burger.setAttribute('aria-expanded', String(isOpen));
+      queueLog('click', 'burger: ' + (isOpen ? 'открыто' : 'закрыто'));
+    });
+
+    // Закрытие меню при клике вне его
+    document.addEventListener('click', (e) => {
+      if (mainNav.classList.contains('open') && !mainNav.contains(e.target) && e.target !== burger) {
+        mainNav.classList.remove('open');
+        burger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    /* =========================================================
+       ЗАДАНИЕ 3: ТЕМА ДЕНЬ/НОЧЬ
+       ========================================================= */
+    const currentTimeEl = document.getElementById('current-time');
+    const currentThemeEl = document.getElementById('current-theme');
+    const themeToggle = document.getElementById('theme-toggle');
+
+    function applyThemeByTime() {
+      const now = new Date();
+      const hour = now.getHours();
+      const isNight = hour >= 21 || hour < 7;
+
+      document.body.classList.toggle('night', isNight);
+      currentThemeEl.textContent = isNight ? 'тёмная' : 'светлая';
+      currentTimeEl.textContent = now.toLocaleTimeString('ru-RU');
+
+      queueLog('theme', isNight ? 'night (авто)' : 'day (авто)');
+      return isNight;
+    }
+
+    // Применяем при загрузке
+    applyThemeByTime();
+
+    // Обновляем время/тему раз в минуту (если сайт открыт долго)
+    setInterval(() => {
+      const now = new Date();
+      currentTimeEl.textContent = now.toLocaleTimeString('ru-RU');
+      const isNight = now.getHours() >= 21 || now.getHours() < 7;
+      const currentlyNight = document.body.classList.contains('night');
+      if (isNight !== currentlyNight) {
+        document.body.classList.toggle('night', isNight);
+        currentThemeEl.textContent = isNight ? 'тёмная' : 'светлая';
+        queueLog('theme', isNight ? 'night (авто)' : 'day (авто)');
+      }
+    }, 60000);
+
+    // Ручное переключение
+    themeToggle.addEventListener('click', () => {
+      const isNight = document.body.classList.toggle('night');
+      currentThemeEl.textContent = isNight ? 'тёмная' : 'светлая';
+      queueLog('theme', isNight ? 'night (вручную)' : 'day (вручную)');
+    });
+
+    /* =========================================================
+       ЗАДАНИЕ 4: «МНЕ НРАВИТСЯ» — 3 КЛИКА ПОДРЯД
+       ========================================================= */
+    const likeBtn = document.getElementById('like-btn');
+    const likeMessage = document.getElementById('like-message');
+
+    let likeClicks = 0;
+    let likeResetTimer = null;
+    let likeHideTimer = null;
+
+    likeBtn.addEventListener('click', () => {
+      likeClicks++;
+      queueLog('like', 'клик №' + likeClicks);
+
+      // Сброс счётчика кликов, если пауза > 5 сек
+      clearTimeout(likeResetTimer);
+      likeResetTimer = setTimeout(() => {
+        likeClicks = 0;
+      }, 5000);
+
+      if (likeClicks >= 3) {
+        likeMessage.classList.add('visible');
+        likeClicks = 0;
+
+        // Скрыть надпись через 5 секунд
+        clearTimeout(likeHideTimer);
+        likeHideTimer = setTimeout(() => {
+          likeMessage.classList.remove('visible');
+        }, 5000);
+
+        queueLog('like', 'показано «Вы активный пользователь!»');
+      }
+    });
+  </script>
+</body>
+</html>
